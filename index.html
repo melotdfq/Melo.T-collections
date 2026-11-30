@@ -22,18 +22,18 @@ body {
 header {
   background: #111;
   color: white;
-  padding: 24px 18px;
   text-align: center;
+  padding: 25px 15px;
 }
 
 header h1 {
   letter-spacing: 4px;
-  font-size: 26px;
+  font-size: 25px;
 }
 
 header p {
   color: #c9b27c;
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 12px;
   letter-spacing: 2px;
 }
@@ -48,7 +48,7 @@ nav {
 nav a {
   color: white;
   text-decoration: none;
-  margin: 0 12px;
+  margin: 0 10px;
   font-size: 13px;
 }
 
@@ -65,22 +65,23 @@ nav a {
 
 .hero p {
   color: #555;
+  line-height: 1.7;
   margin-bottom: 25px;
-  line-height: 1.6;
 }
 
 .btn {
   display: inline-block;
   background: #171717;
   color: white;
+  border: none;
   text-decoration: none;
-  padding: 14px 25px;
+  padding: 14px 24px;
+  cursor: pointer;
   border-radius: 3px;
-  font-size: 14px;
 }
 
 .section {
-  padding: 45px 18px;
+  padding: 40px 16px;
   text-align: center;
 }
 
@@ -91,74 +92,147 @@ nav a {
 
 .subtitle {
   color: #777;
-  font-size: 14px;
-  margin-bottom: 28px;
+  margin-bottom: 25px;
 }
 
 .categories {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
 }
 
-.category {
-  background: #e8e1d6;
-  padding: 25px 5px;
-  text-decoration: none;
-  color: #111;
-  font-weight: bold;
-  font-size: 13px;
+.category-btn {
+  border: 1px solid #222;
+  background: transparent;
+  color: #222;
+  padding: 12px 15px;
+  cursor: pointer;
+}
+
+.category-btn.active,
+.category-btn:hover {
+  background: #111;
+  color: white;
 }
 
 .products {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .product {
   background: white;
-  padding: 10px;
   text-align: left;
+  padding: 10px;
 }
 
 .product img {
   width: 100%;
-  height: 210px;
+  height: 200px;
   object-fit: cover;
+  background: #eee;
 }
 
 .product h3 {
   font-size: 14px;
-  margin: 12px 0 6px;
+  margin: 10px 0;
 }
 
-.product p {
+.price {
   color: #9b8050;
   font-weight: bold;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
-.product a {
-  display: block;
-  background: #171717;
+.product button {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  background: #111;
   color: white;
-  text-decoration: none;
-  padding: 10px;
+  cursor: pointer;
+}
+
+.cart-area {
+  background: #e9e2d7;
+  padding: 30px 18px;
   text-align: center;
-  font-size: 12px;
+}
+
+.cart-area h2 {
+  margin-bottom: 10px;
+}
+
+.cart-items {
+  text-align: left;
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.cart-item-name {
+  flex: 1;
+  font-size: 14px;
+}
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity-controls button {
+  padding: 5px 10px;
+  border: none;
+  background: #111;
+  color: white;
+  cursor: pointer;
+}
+
+.total {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 20px;
+}
+
+.checkout {
+  background: #167b43;
+  color: white;
+  border: none;
+  padding: 15px 20px;
+  width: 100%;
+  max-width: 500px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.empty {
+  color: #666;
+  margin: 20px 0;
 }
 
 .banner {
   background: #171717;
   color: white;
-  padding: 45px 20px;
   text-align: center;
+  padding: 40px 20px;
 }
 
 .banner p {
   color: #c9b27c;
-  margin: 15px 0 22px;
+  margin: 15px 0;
 }
 
 footer {
@@ -169,18 +243,23 @@ footer {
 }
 
 footer p {
-  margin-top: 12px;
   color: #aaa;
+  margin-top: 12px;
   font-size: 13px;
 }
 
 @media (min-width: 700px) {
   .products {
     grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
   }
 
   .section {
     padding: 60px;
+  }
+
+  .product img {
+    height: 280px;
   }
 }
 </style>
@@ -195,8 +274,8 @@ footer p {
 
 <nav>
   <a href="#home">HOME</a>
-  <a href="#categories">CATEGORIES</a>
   <a href="#shop">SHOP</a>
+  <a href="#cart">CART 🛒</a>
 </nav>
 
 <section class="hero" id="home">
@@ -206,58 +285,36 @@ footer p {
   <a href="#shop" class="btn">EXPLORE COLLECTION</a>
 </section>
 
-<section class="section" id="categories">
-  <h2>SHOP BY CATEGORY</h2>
+<section class="section" id="shop">
+  <h2>SHOP OUR COLLECTION</h2>
   <p class="subtitle">Find your next favourite look</p>
 
   <div class="categories">
-    <a class="category" href="#shop">CLOTHING</a>
-    <a class="category" href="#shop">SNEAKERS</a>
-    <a class="category" href="#shop">ACCESSORIES</a>
+    <button class="category-btn active" onclick="filterProducts('All', this)">All</button>
+    <button class="category-btn" onclick="filterProducts('Clothing', this)">Clothing</button>
+    <button class="category-btn" onclick="filterProducts('Sneakers', this)">Sneakers</button>
+    <button class="category-btn" onclick="filterProducts('Accessories', this)">Accessories</button>
   </div>
+
+  <div class="products" id="product-list"></div>
 </section>
 
-<section class="section" id="shop">
-  <h2>FEATURED PRODUCTS</h2>
-  <p class="subtitle">Discover our collection</p>
+<section class="cart-area" id="cart">
+  <h2>Your Shopping Cart 🛒</h2>
+  <p>Review your items before placing your order.</p>
 
-  <div class="products">
+  <div class="cart-items" id="cart-items"></div>
 
-    <div class="product">
-      <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80">
-      <h3>Classic Fashion</h3>
-      <p>GHS 180</p>
-      <a href="https://wa.me/233208798696?text=Hello%20Melo.T%20Collections%2C%20I%20am%20interested%20in%20Classic%20Fashion">ORDER</a>
-    </div>
+  <div class="total" id="cart-total">Total: GH₵ 0.00</div>
 
-    <div class="product">
-      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80">
-      <h3>Chic Outfit</h3>
-      <p>GHS 200</p>
-      <a href="https://wa.me/233208798696?text=Hello%20Melo.T%20Collections%2C%20I%20am%20interested%20in%20Chic%20Outfit">ORDER</a>
-    </div>
-
-    <div class="product">
-      <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80">
-      <h3>Casual Wear</h3>
-      <p>GHS 150</p>
-      <a href="https://wa.me/233208798696?text=Hello%20Melo.T%20Collections%2C%20I%20am%20interested%20in%20Casual%20Wear">ORDER</a>
-    </div>
-
-    <div class="product">
-      <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80">
-      <h3>Classic Sneakers</h3>
-      <p>GHS 350</p>
-      <a href="https://wa.me/233208798696?text=Hello%20Melo.T%20Collections%2C%20I%20am%20interested%20in%20Classic%20Sneakers">ORDER</a>
-    </div>
-
-  </div>
+  <button class="checkout" onclick="checkoutWhatsApp()">
+    ORDER VIA WHATSAPP
+  </button>
 </section>
 
 <section class="banner">
   <h2>Wear Your Confidence</h2>
   <p>Good style. Great energy. Melo.T Collections.</p>
-  <a class="btn" href="https://wa.me/233208798696">CONTACT US</a>
 </section>
 
 <footer>
@@ -267,6 +324,169 @@ footer p {
   <p>© 2026 Melo.T Collections</p>
 </footer>
 
+<script>
+const products = [
+  {
+    id: 1,
+    name: "Classic Fashion",
+    price: 180,
+    category: "Clothing",
+    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 2,
+    name: "Chic Outfit",
+    price: 200,
+    category: "Clothing",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 3,
+    name: "Casual Wear",
+    price: 150,
+    category: "Clothing",
+    image: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 4,
+    name: "Classic Sneakers",
+    price: 350,
+    category: "Sneakers",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 5,
+    name: "Everyday Sneakers",
+    price: 280,
+    category: "Sneakers",
+    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: 6,
+    name: "Fashion Accessories",
+    price: 90,
+    category: "Accessories",
+    image: "https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=600&q=80"
+  }
+];
+
+let cart = [];
+
+function renderProducts(list = products) {
+  const container = document.getElementById("product-list");
+
+  container.innerHTML = list.map(product => `
+    <div class="product">
+      <img src="${product.image}" alt="${product.name}">
+      <h3>${product.name}</h3>
+      <div class="price">GH₵ ${product.price.toFixed(2)}</div>
+      <button onclick="addToCart(${product.id})">ADD TO CART</button>
+    </div>
+  `).join("");
+}
+
+function filterProducts(category, button) {
+  document.querySelectorAll(".category-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  const filtered = category === "All"
+    ? products
+    : products.filter(product => product.category === category);
+
+  renderProducts(filtered);
+}
+
+function addToCart(id) {
+  const product = products.find(item => item.id === id);
+  const existing = cart.find(item => item.id === id);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({...product, quantity: 1});
+  }
+
+  renderCart();
+}
+
+function changeQuantity(id, amount) {
+  const item = cart.find(product => product.id === id);
+
+  if (!item) return;
+
+  item.quantity += amount;
+
+  if (item.quantity <= 0) {
+    cart = cart.filter(product => product.id !== id);
+  }
+
+  renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById("cart-items");
+
+  if (cart.length === 0) {
+    container.innerHTML = '<p class="empty">Your cart is empty.</p>';
+  } else {
+    container.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-name">
+          <strong>${item.name}</strong><br>
+          GH₵ ${item.price.toFixed(2)}
+        </div>
+
+        <div class="quantity-controls">
+          <button onclick="changeQuantity(${item.id}, -1)">−</button>
+          <span>${item.quantity}</span>
+          <button onclick="changeQuantity(${item.id}, 1)">+</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  document.getElementById("cart-total").textContent =
+    "Total: GH₵ " + total.toFixed(2);
+}
+
+function checkoutWhatsApp() {
+  if (cart.length === 0) {
+    alert("Your cart is empty. Add products before ordering.");
+    return;
+  }
+
+  let message = "Hello Melo.T Collections! I would like to place an order:\n\n";
+
+  cart.forEach(item => {
+    message += item.name + " x " + item.quantity +
+      " - GH₵ " + (item.price * item.quantity).toFixed(2) + "\n";
+  });
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  message += "\nTotal: GH₵ " + total.toFixed(2);
+  message += "\nPlease confirm availability and delivery details.";
+
+  const phone = "233208798696";
+
+  window.open(
+    "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+}
+
+renderProducts();
+renderCart();
+</script>
+
 </body>
 </html>
-
