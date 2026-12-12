@@ -1,1 +1,401 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melo.T Collections Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f2ed;color:#171717;font-family:Arial,sans-serif}
+header{background:#111;color:white;padding:22px}
+header h2{letter-spacing:2px;margin:0}
+main{max-width:900px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:20px;border-radius:8px}
+h2{margin-top:0}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 15px;border:1px solid #ccc;border-radius:4px;font-size:16px}
+button{background:#111;color:white;border:0;padding:13px 18px;border-radius:4px;font-size:15px;cursor:pointer}
+.delete{background:#a22}
+.secondary{background:#777}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#eee8dd;padding:18px;border-radius:6px}
+.stat strong{display:block;font-size:26px;margin-top:8px}
+.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #ddd;padding:14px 0}
+.product img{width:65px;height:70px;object-fit:cover}
+.info{flex:1;min-width:0}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.hidden{display:none}
+#message{margin:12px 0}
+@media(max-width:500px){
+ .product{flex-wrap:wrap}
+ .actions{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>MELO.T COLLECTIONS</h2>
+<p>ADMIN DASHBOARD</p>
+</header>
+
+<main>
+
+<section id="login" class="card">
+<h2>Admin Login</h2>
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button type="submit">LOGIN</button>
+</form>
+<p id="loginMessage"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h2>Store Overview</h2>
+<div class="stats">
+<div class="stat">Total Products<strong id="total">0</strong></div>
+<div class="stat">Active Products<strong id="active">0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Product Management</h2>
+<button onclick="newProduct()">+ ADD NEW PRODUCT</button>
+<div id="products"></div>
+</div>
+
+<div id="editor" class="card hidden">
+<h2 id="editorTitle">Add Product</h2>
+
+<form id="productForm">
+<input type="hidden" id="productId">
+
+<label>Product Name</label>
+<input id="name" required>
+
+<label>Price (GH₵)</label>
+<input id="price" type="number" min="0" step="0.01" required>
+
+<label>Discount Price (optional)</label>
+<input id="discount" type="number" min="0" step="0.01">
+
+<label>Category</label>
+<select id="category">
+<option>Clothing</option>
+<option>Sneakers</option>
+<option>Accessories</option>
+</select>
+
+<label>Description</label>
+<textarea id="description" rows="3"></textarea>
+
+<label>Available Sizes</label>
+<input id="sizes" placeholder="e.g. S, M, L, XL">
+
+<label>Colour</label>
+<input id="color" placeholder="Product colour">
+
+<label>Stock Quantity</label>
+<input id="stock" type="number" min="0" value="0">
+
+<label>Product Picture</label>
+<input id="imageFile" type="file" accept="image/*">
+<img id="preview" class="hidden" style="width:120px;max-height:140px;object-fit:cover">
+
+<label>Status</label>
+<select id="status">
+<option value="active">Active</option>
+<option value="inactive">Inactive</option>
+</select>
+
+<button type="submit">SAVE PRODUCT</button>
+<button type="button" class="secondary" onclick="closeEditor()">CANCEL</button>
+</form>
+<p id="formMessage"></p>
+</div>
+
+<button onclick="logout()" class="secondary">LOG OUT</button>
+<p id="message"></p>
+
+</section>
+</main>
+
+<script>
+const SUPABASE_URL="https://fnmbcdkhcpqxpjciaauf.supabase.co";
+const SUPABASE_KEY="sb_publishable_RVPm5lVasMAmYDO0foaOTQ_XFKvkybC";
+
+const db=window.supabase.createClient(
+SUPABASE_URL,SUPABASE_KEY
+);
+
+const $=id=>document.getElementById(id);
+let currentImage=null;
+let products=[];
+
+async function checkAdmin(user){
+const {data,error}=await db
+.from("admin_users")
+.select("user_id")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(error) throw error;
+return !!data;
+}
+
+$("loginForm").onsubmit=async function(e){
+e.preventDefault();
+$("loginMessage").textContent="Signing in...";
+
+const {data,error}=await db.auth.signInWithPassword({
+email:$("email").value,
+password:$("password").value
+});
+
+if(error){
+$("loginMessage").textContent=error.message;
+return;
+}
+
+try{
+if(!await checkAdmin(data.user)){
+await db.auth.signOut();
+$("loginMessage").textContent="You are not an authorised administrator.";
+return;
+}
+showDashboard();
+}catch(err){
+$("loginMessage").textContent=err.message;
+}
+};
+
+async function showDashboard(){
+$("login").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+await loadProducts();
+}
+
+async function loadProducts(){
+$("products").textContent="Loading products...";
+
+const {data,error}=await db
+.from("products")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("products").textContent=error.message;
+return;
+}
+
+products=data||[];
+$("total").textContent=products.length;
+$("active").textContent=products.filter(p=>p.status==="active").length;
+
+const list=$("products");
+list.replaceChildren();
+
+if(!products.length){
+list.textContent="No products added yet.";
+return;
+}
+
+products.forEach(p=>{
+const row=document.createElement("div");
+row.className="product";
+
+const img=document.createElement("img");
+img.src=p.image_url||"";
+img.alt=p.name;
+
+const info=document.createElement("div");
+info.className="info";
+
+const title=document.createElement("strong");
+title.textContent=p.name;
+
+const details=document.createElement("p");
+details.textContent=
+"GH₵ "+Number(p.price).toFixed(2)+
+" | Stock: "+p.stock_quantity+
+" | "+p.status;
+
+info.append(title,details);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const edit=document.createElement("button");
+edit.textContent="EDIT";
+edit.onclick=()=>editProduct(p);
+
+const del=document.createElement("button");
+del.textContent="DELETE";
+del.className="delete";
+del.onclick=()=>deleteProduct(p);
+
+actions.append(edit,del);
+row.append(img,info,actions);
+list.append(row);
+});
+}
+
+function newProduct(){
+resetForm();
+$("editorTitle").textContent="Add New Product";
+$("editor").classList.remove("hidden");
+$("editor").scrollIntoView();
+}
+
+function closeEditor(){
+$("editor").classList.add("hidden");
+}
+
+function resetForm(){
+$("productForm").reset();
+$("productId").value="";
+$("stock").value=0;
+$("preview").classList.add("hidden");
+currentImage=null;
+$("formMessage").textContent="";
+}
+
+function editProduct(p){
+resetForm();
+
+$("editorTitle").textContent="Edit Product";
+$("productId").value=p.id;
+$("name").value=p.name||"";
+$("price").value=p.price??"";
+$("discount").value=p.discount_price??"";
+$("category").value=p.category||"Clothing";
+$("description").value=p.description||"";
+$("sizes").value=p.sizes||"";
+$("color").value=p.color||"";
+$("stock").value=p.stock_quantity??0;
+$("status").value=p.status||"active";
+
+currentImage=p.image_url||null;
+
+if(currentImage){
+$("preview").src=currentImage;
+$("preview").classList.remove("hidden");
+}
+
+$("editor").classList.remove("hidden");
+$("editor").scrollIntoView();
+}
+
+$("imageFile").onchange=function(){
+const file=this.files[0];
+if(file){
+$("preview").src=URL.createObjectURL(file);
+$("preview").classList.remove("hidden");
+}
+};
+
+$("productForm").onsubmit=async function(e){
+e.preventDefault();
+
+const btn=$("productForm").querySelector('button[type="submit"]');
+btn.disabled=true;
+$("formMessage").textContent="Saving product...";
+
+try{
+let imageUrl=currentImage;
+const file=$("imageFile").files[0];
+
+if(file){
+const extension=file.name.split(".").pop().toLowerCase();
+const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+extension;
+
+const {error:uploadError}=await db.storage
+.from("product-images")
+.upload(path,file,{upsert:false});
+
+if(uploadError) throw uploadError;
+
+const {data:urlData}=db.storage
+.from("product-images")
+.getPublicUrl(path);
+
+imageUrl=urlData.publicUrl;
+}
+
+const record={
+name:$("name").value.trim(),
+price:Number($("price").value),
+discount_price:$("discount").value?Number($("discount").value):null,
+category:$("category").value,
+description:$("description").value.trim(),
+sizes:$("sizes").value.trim(),
+color:$("color").value.trim(),
+stock_quantity:Number($("stock").value),
+image_url:imageUrl,
+status:$("status").value
+};
+
+const id=$("productId").value;
+
+const result=id
+?await db.from("products").update(record).eq("id",id)
+:await db.from("products").insert(record);
+
+if(result.error) throw result.error;
+
+$("formMessage").textContent="Product saved successfully!";
+closeEditor();
+await loadProducts();
+
+}catch(err){
+$("formMessage").textContent="Error: "+err.message;
+}finally{
+btn.disabled=false;
+}
+};
+
+async function deleteProduct(p){
+if(!confirm("Delete "+p.name+"?"))return;
+
+const {error}=await db.from("products")
+.delete().eq("id",p.id);
+
+if(error){
+$("message").textContent=error.message;
+return;
+}
+
+$("message").textContent="Product deleted.";
+await loadProducts();
+}
+
+async function logout(){
+await db.auth.signOut();
+location.reload();
+}
+
+(async()=>{
+const {data}=await db.auth.getSession();
+if(data.session){
+try{
+if(await checkAdmin(data.session.user)){
+showDashboard();
+}else{
+await db.auth.signOut();
+}
+}catch(err){
+$("loginMessage").textContent=err.message;
+}
+}
+})();
+</script>
+
+</body>
+</html>
+
